@@ -44,7 +44,13 @@ def hourly_process(x_api_key: str | None = Header(default=None, alias="X-API-Key
             result = MailMate().hourly_run()
         except Exception as exc:
             # Do not return provider errors or configuration values to callers.
-            logger.error("MailMate processing failed (%s)", type(exc).__name__)
+            # RuntimeError messages raised by MailMate are deliberately limited
+            # to safe diagnostics (missing setting names, schema checks, or
+            # generic validation messages). Provider exceptions remain type-only.
+            if isinstance(exc, RuntimeError):
+                logger.error("MailMate processing failed (RuntimeError): %s", exc)
+            else:
+                logger.error("MailMate processing failed (%s)", type(exc).__name__)
             raise HTTPException(status_code=503, detail="MailMate processing failed; check service logs") from exc
         return {"status": "completed", **result}
     finally:

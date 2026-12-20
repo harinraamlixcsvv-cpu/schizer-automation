@@ -10,6 +10,7 @@ import json
 import os
 import re
 import threading
+import logging
 from datetime import datetime
 from email.mime.text import MIMEText
 from email.utils import parseaddr
@@ -40,6 +41,7 @@ HEADERS = [
     "Processing Status", "Last Updated", "Original Email",
 ]
 _RUN_LOCK = threading.Lock()
+logger = logging.getLogger("mailmate")
 
 
 def _required(name: str, *aliases: str) -> str:
@@ -517,8 +519,16 @@ Do not include Markdown fences.
         return {"dry_run": dry_run, "eligible": eligible_count, "sent": sent_count}
 
     def hourly_run(self) -> dict[str, Any]:
+        logger.info("MailMate run started (dry_run=%s)", self.dry_run)
         processed = self.process_incoming_emails()
+        logger.info("MailMate Gmail processing finished (processed=%d)", processed)
         sending = self.send_permitted_emails()
+        logger.info(
+            "MailMate sending stage finished (dry_run=%s, eligible=%d, sent=%d)",
+            sending["dry_run"],
+            sending["eligible"],
+            sending["sent"],
+        )
         return {"processed": processed, **sending}
 
 
