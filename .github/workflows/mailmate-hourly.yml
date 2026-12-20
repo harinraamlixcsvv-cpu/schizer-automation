@@ -1,0 +1,56 @@
+name: MailMate hourly processing
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mailmate-hourly-processing
+  cancel-in-progress: false
+
+jobs:
+  trigger-mailmate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Call MailMate hourly endpoint
+        shell: bash
+        env:
+          MAILMATE_API_KEY: ${{ secrets.MAILMATE_API_KEY }}
+        run: |
+          set -euo pipefail
+
+          if [[ -z "$MAILMATE_API_KEY" ]]; then
+            echo "MAILMATE_API_KEY is not configured in GitHub Actions secrets."
+            exit 1
+          fi
+
+          response_file="$(mktemp)"
+          trap 'rm -f "$response_file"' EXIT
+
+          if ! http_status="$(curl \
+            --silent \
+            --show-error \
+            --output "$response_file" \
+            --write-out '%{http_code}' \
+            --max-time 600 \
+            --retry 2 \
+            --retry-delay 5 \
+            --retry-connrefused \
+            --request POST \
+            --header "X-API-Key: ${MAILMATE_API_KEY}" \
+            https://schizer-automation.onrender.com/api/hourly/process)"; then
+            echo "MailMate API request failed before receiving a successful response."
+            exit 1
+          fi
+
+          if [[ ! "$http_status" =~ ^2[0-9][0-9]$ ]]; then
+            echo "MailMate API returned HTTP ${http_status}; hourly processing failed."
+            exit 1
+          fi
+
+          echo "MailMate hourly processing request succeeded (HTTP ${http_status})."
