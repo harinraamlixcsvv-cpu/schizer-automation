@@ -53,4 +53,36 @@ jobs:
             exit 1
           fi
 
-          echo "MailMate hourly processing request succeeded (HTTP ${http_status})."
+          python - "$response_file" <<'PY'
+          import json
+          import sys
+
+          with open(sys.argv[1], encoding="utf-8") as response_file:
+              try:
+                  summary = json.load(response_file)
+              except (json.JSONDecodeError, UnicodeDecodeError):
+                  print("MailMate API returned invalid JSON.", file=sys.stderr)
+                  raise SystemExit(1)
+
+          if not isinstance(summary, dict):
+              print("MailMate API JSON summary must be an object.", file=sys.stderr)
+              raise SystemExit(1)
+
+          expected = ("processed", "dry_run", "eligible", "sent")
+          if any(key not in summary for key in expected):
+              print("MailMate API JSON summary is missing required fields.", file=sys.stderr)
+              raise SystemExit(1)
+
+          for key in ("processed", "eligible", "sent"):
+              value = summary[key]
+              if type(value) is not int or value < 0:
+                  print("MailMate API JSON summary has invalid count fields.", file=sys.stderr)
+                  raise SystemExit(1)
+
+          if type(summary["dry_run"]) is not bool:
+              print("MailMate API JSON summary has an invalid dry_run field.", file=sys.stderr)
+              raise SystemExit(1)
+
+          for key in expected:
+              print(f"{key}={summary[key]}")
+          PY
