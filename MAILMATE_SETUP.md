@@ -19,20 +19,45 @@ below. If both names in a pair are set, the name in this table takes precedence.
 | `GOOGLE_OAUTH_CLIENT_SECRET` | OAuth client secret |
 | `GOOGLE_OAUTH_REFRESH_TOKEN` | Refresh token for the MailMate Google account with the listed scopes |
 | `GEMINI_API_KEY` | Gemini API key |
-| `MAILMATE_GMAIL_ACCOUNT` | Expected Gmail account address |
+| `MAILMATE_GMAIL_ACCOUNT` | `events_ecell@smail.iitm.ac.in` |
 | `MAILMATE_SPREADSHEET_ID` | Existing Google Sheet ID |
 | `MAILMATE_SHEET_NAME` | Existing tab name, normally `Sheet1` |
-| `MAILMATE_LABEL_NAME` | Gmail label to process |
+| `MAILMATE_LABEL_NAME` | `Cross Roads Automation` |
 | `MAILMATE_MODEL_NAME` | `gemini-3.5-flash-lite` |
 | `MAILMATE_EMBEDDING_MODEL` | `gemini-embedding-001` |
-| `MAILMATE_SIGNATURE` | Exact multiline suffix, beginning with two newlines, used by MailMate drafts |
-| `MAILMATE_INTERNAL_EMAILS` | JSON string array of internal email addresses |
-| `MAILMATE_AUTOMATED_SENDER_PATTERNS` | JSON string array of regex patterns for automated senders |
+| `MAILMATE_SIGNATURE` | Exact multiline suffix shown below |
+| `MAILMATE_INTERNAL_EMAILS` | JSON address array shown below |
+| `MAILMATE_AUTOMATED_SENDER_PATTERNS` | JSON regex array shown below |
 | `MAILMATE_CHUNK_SIZE` | `1800` |
 | `MAILMATE_CHUNK_OVERLAP` | `250` |
 | `MAILMATE_TOP_K` | `5` |
 | `MAILMATE_DRY_RUN` | Optional; omit or set to `true` for previews. Set to `false` only to permit sends for rows explicitly approved in Column G. |
 | `MAILMATE_KNOWLEDGE_PDF` | Optional path override; defaults to the tracked BootCamp PDF |
+
+These are Render environment value examples recovered from the original
+notebook. They are configuration values, not application-code defaults.
+Paste the `MAILMATE_SIGNATURE` value with the two leading newline characters
+preserved:
+
+```text
+
+
+Best,
+E-Cell Startup Success Team
+```
+
+Set `MAILMATE_INTERNAL_EMAILS` to this JSON array:
+
+```json
+["wmo_ecell@smail.iitm.ac.in","events_ecell@iitm.ac.in","events_ecell@smail.iitm.ac.in"]
+```
+
+Set `MAILMATE_AUTOMATED_SENDER_PATTERNS` to this JSON array (preserve the
+backslashes):
+
+```json
+["no[-_.]?reply","do[-_.]?not[-_.]?reply","mailer[-_.]?daemon","notifications?@","unstop\\.com","\\bunstop\\b","google-noreply","calendar-notification","automated","support@unstop\\.com"]
+```
 
 The refresh token is the only persisted OAuth token. Access tokens are refreshed
 in memory. Google OAuth consent remains in Testing mode as requested. **Refresh
